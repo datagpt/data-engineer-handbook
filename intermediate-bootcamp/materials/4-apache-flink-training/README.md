@@ -79,6 +79,68 @@ cd bootcamp/materials/4-apache-flink-training
     &rarr; _You might also need to modify the configurations for the containerized postgreSQL instance such as `POSTGRES_USER` and `POSTGRES_PASSWORD`. Otherwise, you can leave the default username and password as `postgres`._
 
 
+## :sparkles: Run a local CoinGecko demo (no external services)
+
+If you would like to experiment without Docker, Confluent Cloud, or a
+running Flink cluster, the repository now includes a self-contained
+example that emulates a Kafka producer and a Flink aggregation job
+locally. The demo pulls live cryptocurrency prices from the free
+[CoinGecko API](https://www.coingecko.com/) and prints summary
+statistics.
+
+1. (Optional) Create and activate a virtual environment.
+2. Install the Python dependencies for the Flink module:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. Run the local pipeline script:
+
+   ```bash
+   python src/job/run_local_coin_pipeline.py
+   ```
+
+   The script fetches a snapshot of prices for Bitcoin, Ethereum, and
+   Solana, stores the readings in a lightweight in-memory broker, and
+   then computes min/max/average values using the local Flink-style job.
+   You can customise the tracked assets directly from the command line:
+
+   ```bash
+   python src/job/run_local_coin_pipeline.py cardano polkadot --currency eur
+   ```
+
+   Alternatively, edit the ``DEFAULT_COIN_IDS`` tuple in the script or
+   import ``main`` from your own code.
+
+   > **Note:** If outbound network access is not available the script
+   > falls back to deterministic sample data so that the end-to-end flow
+   > still demonstrates how a producer and consumer interact.
+
+### :package: Export the demo into your own repository
+
+If you forked this public handbook and would like to copy the local
+CoinGecko pipeline into a private repository, use the helper script that
+ships with the materials:
+
+```bash
+python scripts/export_coin_demo_repo.py ~/code/kafka_flink_tutorial
+```
+
+The command assembles the minimal set of files required to run the demo
+in the destination directory and writes a concise README. You can then
+initialise a fresh Git repository in that folder:
+
+```bash
+cd ~/code/kafka_flink_tutorial
+git init
+git add .
+git commit -m "Initial commit"
+```
+
+Finally, add your remote of choice (for example, a private repository on
+DataGPT or GitHub) and push the commit.
+
 ## :boom: Running the pipeline
 
 1. Build the Docker image and deploy the services in the `docker-compose.yml` file, including the PostgreSQL database and Flink cluster. This will (should) also create the sink table, `processed_events`, where Flink will write the Kafka messages to.
